@@ -50,6 +50,12 @@ class AgentSettings(BaseModel):
 	max_history_items: int | None = None
 
 	page_extraction_llm: BaseChatModel | None = None
+	planner_llm: BaseChatModel | None = None
+	planner_interval: int = 1  # Run planner every N steps
+	is_planner_reasoning: bool = False
+	extend_planner_system_message: str | None = None
+	# Playwright script generation setting
+	save_playwright_script_path: str | None = None  # Path to save the generated Playwright script
 	calculate_cost: bool = False
 	include_tool_call_examples: bool = False
 	llm_timeout: int = 60  # Timeout in seconds for LLM calls (auto-detected: 30s for gemini, 90s for o3, 60s default)

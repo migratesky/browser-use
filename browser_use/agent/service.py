@@ -169,6 +169,10 @@ class Agent(Generic[Context, AgentStructuredOutput]):
 		ground_truth: str | None = None,
 		judge_llm: BaseChatModel | None = None,
 		injected_agent_state: AgentState | None = None,
+		context: Context | None = None,
+		save_playwright_script_path: str | None = None,
+		enable_memory: bool = True,
+		memory_config: MemoryConfig | None = None,
 		source: str | None = None,
 		file_system_path: str | None = None,
 		task_id: str | None = None,
@@ -318,13 +322,11 @@ class Agent(Generic[Context, AgentStructuredOutput]):
 			flash_mode=flash_mode,
 			max_history_items=max_history_items,
 			page_extraction_llm=page_extraction_llm,
-			calculate_cost=calculate_cost,
-			include_tool_call_examples=include_tool_call_examples,
-			llm_timeout=llm_timeout,
-			step_timeout=step_timeout,
-			final_response_after_failure=final_response_after_failure,
-			use_judge=use_judge,
-			ground_truth=ground_truth,
+			planner_llm=planner_llm,
+			planner_interval=planner_interval,
+			is_planner_reasoning=is_planner_reasoning,
+			save_playwright_script_path=save_playwright_script_path,
+			extend_planner_system_message=extend_planner_system_message,
 		)
 
 		# Token cost service
@@ -1974,9 +1976,30 @@ class Agent(Generic[Context, AgentStructuredOutput]):
 				# ADDED: Info message when custom telemetry for SIGINT was already logged
 				self.logger.debug('Telemetry for force exit (SIGINT) was logged by custom exit callback.')
 
+<<<<<<< HEAD
 			# NOTE: CreateAgentSessionEvent and CreateAgentTaskEvent are now emitted at the START of run()
 			# to match backend requirements for CREATE events to be fired when entities are created,
 			# not when they are completed
+=======
+			if self.settings.save_playwright_script_path:
+				logger.info(
+					f'Agent run finished. Attempting to save Playwright script to: {self.settings.save_playwright_script_path}'
+				)
+				try:
+					# Extract sensitive data keys if sensitive_data is provided
+					keys = list(self.sensitive_data.keys()) if self.sensitive_data else None
+					# Pass browser and context config to the saving method
+					self.state.history.save_as_playwright_script(
+						self.settings.save_playwright_script_path,
+						sensitive_data_keys=keys,
+						browser_profile=self.browser_session.browser_profile,
+					)
+				except Exception as script_gen_err:
+					# Log any error during script generation/saving
+					logger.error(f'Failed to save Playwright script: {script_gen_err}', exc_info=True)
+
+			await self.close()
+>>>>>>> parent of 3c1e2a59 (remove save_playwright_script_path entirely)
 
 			# Emit UpdateAgentTaskEvent at the END of run() with final task state
 			self.eventbus.dispatch(UpdateAgentTaskEvent.from_agent(self))
